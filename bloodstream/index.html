@@ -252,8 +252,8 @@
             <option value="pages">பக்கங்களின்படி (Pages)</option>
           </select>
         </div>
-        <div class="field" id="chapterPagesField">
-          <label for="chapterPages">ஒரு அத்தியாயத்திற்கு பக்கங்கள் <span class="hint">Pages</span></label>
+        <div class="field" id="chapterPagesField" hidden>
+          <label for="chapterPages">ஒரு அத்தியாயத்திற்கு பக்கங்கள் <span class="hint">Pages mode</span></label>
           <input type="number" id="chapterPages" name="chapterPages" min="1" max="999" step="1" value="10" inputmode="numeric">
         </div>
 
@@ -345,6 +345,7 @@
   var convertBtn = el('convertBtn');
   var encodingEl = el('encoding');
   var chaptersEl = el('chapters');
+  var chapterPagesField = el('chapterPagesField');
   var chapterPagesEl = el('chapterPages');
   var titleEl = el('title');
   var authorEl = el('author');
@@ -518,6 +519,12 @@
     dropzone.classList.add('has-file');
     convertBtn.disabled = false;
   }
+
+  function syncChapterMode() {
+    chapterPagesField.hidden = chaptersEl.value !== 'pages';
+  }
+  chaptersEl.addEventListener('change', syncChapterMode);
+  syncChapterMode();
 
   dropzone.addEventListener('click', function () { if (!busy) fileInput.click(); });
   dropzone.addEventListener('keydown', function (e) {
