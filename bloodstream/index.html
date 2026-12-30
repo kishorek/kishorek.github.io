@@ -7,30 +7,29 @@
 <title>bloodstream — தமிழ் PDF → EPUB</title>
 <style>
   :root {
-    --paper: #efe3cd;
-    --paper-2: #e7d8bd;
-    --card: #fffaf0;
-    --card-2: #f8eedb;
-    --ink: #241c13;
-    --ink-2: #4b3b2a;
-    --muted: #6e5d47;
-    --line: #d8c6a8;
-    --line-strong: #b9a582;
+    --paper: #f7f4ee;
+    --card: #fdfbf7;
+    --raised: #f1ece3;
+    --ink: #1f1b16;
+    --ink-2: #5e554a;
+    --muted: #70675b;
+    --hairline: rgba(31, 27, 22, .08);
+    --line: rgba(31, 27, 22, .14);
+    --line-strong: rgba(31, 27, 22, .22);
     --accent: #0f5b53;
-    --accent-dark: #0a433e;
-    --accent-soft: #e5efec;
-    --gold: #7d5115;
-    --brass: #a88043;
+    --accent-dark: #0b4a43;
+    --accent-soft: #e9f1ee;
+    --ok: #2e7d5b;
     --error-bg: #fbede5;
     --error-ink: #8a2e1b;
-    --error-line: #e3beaf;
-    --ok-bg: #edf4e9;
-    --ok-ink: #23533f;
-    --ok-line: #bfd3b9;
-    --radius: 14px;
+    --error-line: #e6c5b8;
+    --brass: #a88043;
+    --clay: #a9552f;
+    --radius: 16px;
     --tamil-serif: "Noto Serif Tamil", "Latha", "Nirmala UI", "Tamil Sangam MN", "Tamil MN", Georgia, serif;
     --ui: system-ui, -apple-system, "Segoe UI", "Noto Sans Tamil", "Nirmala UI", "Latha", Roboto, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.22, 1, .36, 1);
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -40,379 +39,317 @@
     font-family: var(--ui);
     font-size: 16px;
     line-height: 1.6;
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
-    background-color: var(--paper);
-    background-image:
-      radial-gradient(1100px 460px at 50% -12%, rgba(255, 251, 240, .85), transparent 70%),
-      repeating-linear-gradient(0deg, rgba(82, 58, 28, .035) 0 1px, transparent 1px 4px),
-      repeating-linear-gradient(90deg, rgba(255, 255, 255, .13) 0 1px, transparent 1px 6px);
+    background: var(--paper);
   }
-  .wrap { width: min(980px, 100% - 40px); margin-inline: auto; }
+  .wrap { width: min(1040px, 100% - 48px); margin-inline: auto; }
   a { color: var(--accent); }
+  [hidden] { display: none !important; }
 
   .site-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
-    padding: 22px 0 12px;
-    border-bottom: 3px double rgba(120, 88, 42, .34);
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--hairline);
   }
-  .brand { display: inline-flex; align-items: center; gap: 13px; text-decoration: none; color: var(--ink); }
+  .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
   .brand-mark {
-    position: relative;
-    width: 40px; height: 46px; flex: none;
-    border-radius: 3px 9px 9px 3px;
-    background: linear-gradient(135deg, #16675e, #0a433e);
-    color: #fffdf7;
+    width: 32px; height: 36px; flex: none;
     display: grid; place-items: center;
-    font-family: var(--tamil-serif); font-size: 23px; line-height: 1;
-    border-left: 4px solid rgba(0, 0, 0, .24);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 2px 2px 0 #cbb894, 4px 4px 0 #ddcfb6;
+    background: var(--accent);
+    color: #fffdf7;
+    font-family: var(--tamil-serif); font-size: 18px; line-height: 1;
+    border-left: 3px solid var(--accent-dark);
+    border-radius: 3px 6px 6px 3px;
   }
-  .brand-mark::after {
-    content: "";
-    position: absolute; right: -7px; top: 7px;
-    width: 7px; height: 18px;
-    background: #b05630;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-    opacity: .9;
-  }
-  .brand-name { display: block; font-family: var(--tamil-serif); font-weight: 700; font-size: 22px; letter-spacing: .1px; line-height: 1.15; }
-  .brand-sub {
-    display: inline-block; margin-top: 3px; padding: 2px 9px;
-    font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase;
-    color: var(--gold); border: 1px solid rgba(168, 128, 67, .5); border-radius: 3px;
-    background: rgba(255, 250, 240, .45);
-  }
+  .brand-name { display: block; font-family: var(--tamil-serif); font-weight: 500; font-size: 20px; line-height: 1.1; letter-spacing: 0; }
+  .brand-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); letter-spacing: 0; }
 
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(160px, .55fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
     align-items: center;
-    gap: 22px;
-    padding: 28px 0 8px;
+    gap: 48px;
+    padding: 48px 0 40px;
   }
-  .eyebrow {
-    display: inline-block; margin: 0 0 12px;
-    font-size: 12.5px; letter-spacing: .07em; text-transform: uppercase;
-    color: var(--gold); font-weight: 650;
-  }
+  .eyebrow { margin: 0 0 16px; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
   .hero h1 {
     font-family: var(--tamil-serif);
-    font-size: clamp(30px, 5vw, 46px);
-    line-height: 1.22; margin: 0 0 14px; letter-spacing: -.2px;
+    font-size: clamp(32px, 4.4vw, 44px);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+    margin: 0 0 16px;
   }
   .hero h1 span { color: var(--accent); }
-  .lede { max-width: 62ch; margin: 0; color: var(--ink-2); font-size: 17px; }
-  .hero-shelf { width: 100%; max-width: 230px; justify-self: end; filter: drop-shadow(0 10px 12px rgba(72, 47, 16, .17)); }
-  .hero-shelf svg { display: block; width: 100%; height: auto; }
+  .lede { max-width: 34em; margin: 0; color: var(--ink-2); font-size: 17px; line-height: 1.72; }
+  .hero-art { display: block; width: 100%; max-width: 420px; height: auto; justify-self: end; }
 
   .card {
-    position: relative;
-    margin-top: 24px;
     background: var(--card);
-    border: 1px solid var(--line-strong);
-    border-left: 8px solid var(--accent);
-    border-radius: 5px 18px 18px 5px;
-    padding: 26px 26px 26px 30px;
-    box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, .55),
-      0 1px 0 #e6d8bf,
-      0 2px 0 #d3c1a3,
-      0 3px 0 #e4d5ba,
-      0 22px 36px -26px rgba(60, 38, 10, .55);
-  }
-  .card::after {
-    content: "";
-    position: absolute; left: 10px; right: 10px; bottom: -7px; height: 7px;
-    border-radius: 0 0 13px 13px;
-    background: repeating-linear-gradient(to bottom, #efe3cd 0 1px, #d6c4a5 1px 2px, #efe3cd 2px 3px);
-    z-index: -1;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(31, 27, 22, .06), 0 1px 2px rgba(31, 27, 22, .05);
   }
 
   .dropzone {
     position: relative;
-    border: 2px dashed var(--line-strong);
+    border: 1px dashed var(--line-strong);
     border-radius: 12px;
-    padding: 28px 22px;
+    padding: 24px;
     text-align: center;
     cursor: pointer;
-    background-color: #fcf8ef;
-    background-image: linear-gradient(rgba(143, 91, 22, .075) 1px, transparent 1px);
-    background-size: 100% 30px;
-    background-position: 0 24px;
-    transition: border-color .15s, background-color .15s, box-shadow .15s;
+    background: var(--raised);
+    transition: border-color .15s var(--ease), background-color .15s var(--ease);
     outline: none;
   }
-  .dropzone:hover, .dropzone:focus-visible { border-color: var(--accent); background-color: #f2f8f4; box-shadow: inset 0 0 0 1px rgba(15, 91, 83, .14); }
-  .dropzone.dragover { border-color: var(--gold); background-color: #fbf1e1; box-shadow: inset 0 0 0 2px rgba(176, 120, 42, .2); }
-  .dropzone.has-file { border-style: solid; border-color: var(--accent); background-color: #f0f7f3; padding: 18px 22px; }
-  .dz-icon { width: 50px; height: 50px; color: var(--accent); margin-bottom: 4px; transition: height .15s, width .15s; }
-  .dropzone.has-file .dz-icon { width: 34px; height: 34px; }
-  .dz-title { font-family: var(--tamil-serif); font-size: 19px; margin: 0 0 4px; font-weight: 650; }
-  .dropzone.has-file .dz-title { font-size: 16.5px; }
-  .dz-sub { margin: 0; color: var(--muted); font-size: 14px; }
-  .dz-sub .link { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; font-weight: 650; }
-  .dz-note { display: inline-block; margin-left: 6px; padding-left: 8px; border-left: 1px solid var(--line-strong); font-size: 12.5px; color: var(--gold); white-space: nowrap; }
-  .dz-file { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); font-weight: 600; word-break: break-all; }
+  .dropzone:hover, .dropzone:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+  .dropzone:focus-visible { box-shadow: 0 0 0 3px rgba(15, 91, 83, .16); }
+  .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+  .dropzone.has-file { border-style: solid; border-color: var(--accent); background: var(--accent-soft); padding: 20px 24px; }
+  .dz-icon { width: 18px; height: 18px; color: var(--ink-2); margin-bottom: 8px; }
+  .dropzone.has-file .dz-icon { color: var(--accent); }
+  .dz-title { font-family: var(--tamil-serif); font-size: 18px; font-weight: 500; margin: 0 0 4px; }
+  .dropzone.has-file .dz-title { font-size: 17px; }
+  .dz-sub { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .dz-sub .link { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; font-weight: 500; }
+  .dz-note { display: inline-block; margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--line); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .dz-file { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); font-weight: 500; word-break: break-all; }
 
-  .file-queue { margin-top: 16px; }
-  .queue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
-  .queue-title { font-size: 13px; font-weight: 650; color: var(--ink-2); }
+  .file-queue { margin-top: 20px; }
+  .queue-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .queue-title { font-size: 13px; font-weight: 500; color: var(--ink-2); }
   .text-btn {
     appearance: none; border: 0; background: transparent; cursor: pointer;
-    color: var(--gold); font: inherit; font-size: 12.5px; font-weight: 650;
-    text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px;
+    color: var(--accent); font: inherit; font-size: 13px; font-weight: 500;
+    text-decoration: underline; text-underline-offset: 3px; padding: 4px 2px; border-radius: 4px;
+    transition: color .15s var(--ease);
   }
   .text-btn:hover { color: var(--accent-dark); }
   .text-btn:disabled { opacity: .45; cursor: not-allowed; }
-  .text-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 3px; }
+  .text-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .file-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .file-row {
-    --spine: var(--accent);
     display: flex; align-items: center; gap: 12px;
-    padding: 9px 10px 9px 12px;
-    background: #fdf9f1;
-    border: 1px solid var(--line);
-    border-left: 6px solid var(--spine);
-    border-radius: 3px 9px 9px 3px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(60, 40, 10, .07);
+    padding: 12px 12px 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
   }
-  .file-row:nth-child(4n+2) { --spine: #a9552f; }
-  .file-row:nth-child(4n+3) { --spine: #a88043; }
-  .file-row:nth-child(4n+4) { --spine: #5e4c76; }
-  .file-glyph {
-    position: relative; flex: none;
-    width: 18px; height: 24px;
-    border-radius: 2px 4px 4px 2px;
-    background: var(--spine);
-    box-shadow: inset 3px 0 0 rgba(0, 0, 0, .2), inset -2px 0 0 rgba(255, 255, 255, .18), 2px 2px 0 #d9c9ad;
-  }
-  .file-glyph::after {
-    content: ""; position: absolute; left: 5px; right: 3px; top: 6px; height: 1px;
-    background: rgba(255, 255, 255, .5);
-    box-shadow: 0 4px 0 rgba(255, 255, 255, .38), 0 8px 0 rgba(255, 255, 255, .26);
-  }
-  .file-main { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 1px; }
-  .file-name { font-weight: 650; font-size: 14px; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
-  .file-meta { font-size: 12px; color: var(--muted); }
+  .file-glyph { flex: none; width: 16px; height: 16px; color: var(--muted); display: inline-grid; place-items: center; }
+  .file-glyph svg { display: block; width: 16px; height: 16px; }
+  .file-main { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px; }
+  .file-name { font-weight: 500; font-size: 14px; color: var(--ink); line-height: 1.4; overflow-wrap: anywhere; }
+  .file-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .file-state {
-    flex: none; display: inline-flex; align-items: center; padding: 2px 8px;
-    border-radius: 999px; font-size: 11.5px; font-weight: 650; border: 1px solid transparent;
-    white-space: nowrap;
+    flex: none; display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--ink-2); white-space: nowrap;
   }
-  .state-pending { background: #f3ead9; color: var(--muted); border-color: var(--line); }
-  .state-converting { background: var(--accent-soft); color: var(--accent-dark); border-color: #bfd5cf; }
-  .state-ready { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-line); }
-  .state-error { background: var(--error-bg); color: var(--error-ink); border-color: var(--error-line); }
+  .file-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); flex: none; }
+  .state-pending { color: var(--muted); }
+  .state-converting::before { background: var(--accent); }
+  .state-ready::before { background: var(--ok); }
+  .state-error::before { background: var(--error-ink); }
   .icon-btn {
-    flex: none; width: 32px; height: 32px; border-radius: 50%;
-    border: 1px solid var(--line-strong); background: #fffdf8; color: var(--ink-2);
-    display: inline-grid; place-items: center; cursor: pointer; font: inherit; font-size: 18px; line-height: 1;
-    padding: 0;
+    flex: none; width: 32px; height: 32px; border-radius: 8px;
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    display: inline-grid; place-items: center; cursor: pointer; padding: 0;
+    transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease);
   }
-  .icon-btn:hover { border-color: var(--error-ink); color: var(--error-ink); background: var(--error-bg); }
+  .icon-btn:hover { background: var(--raised); color: var(--ink); border-color: var(--hairline); }
   .icon-btn:disabled { opacity: .38; cursor: not-allowed; }
-  .icon-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .icon-btn svg { width: 16px; height: 16px; display: block; }
 
-  .options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; padding-top: 18px; border-top: 1px dashed var(--line); }
-  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .field label { font-size: 13.5px; font-weight: 650; color: var(--ink-2); }
-  .field label .hint { font-weight: 500; color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--hairline); }
+  .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .field#chapterPagesField { grid-column: 1 / -1; max-width: 280px; }
+  .field label { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+  .field label .hint { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 4px; }
   select, input[type="text"], input[type="number"] {
     width: 100%; font: inherit; font-size: 15px; color: var(--ink);
-    background: #fffdf8; border: 1px solid var(--line-strong); border-radius: 8px;
-    padding: 9px 11px; outline: none;
-    box-shadow: inset 0 1px 2px rgba(60, 40, 10, .07);
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; outline: none;
+    transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
   }
+  select { height: 44px; }
   select:focus-visible, input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 91, 83, .16); }
-  .more { grid-column: 1 / -1; border-top: 1px dashed var(--line); padding-top: 12px; margin-top: 2px; }
+  .more { grid-column: 1 / -1; border-top: 1px solid var(--hairline); padding-top: 16px; margin-top: 8px; }
   .more summary {
-    cursor: pointer; font-size: 14px; font-weight: 650; color: var(--ink-2);
-    list-style: none; display: inline-flex; align-items: center; gap: 8px;
+    cursor: pointer; font-size: 14px; font-weight: 500; color: var(--ink-2);
+    list-style: none; display: inline-flex; align-items: center; gap: 8px; border-radius: 4px;
   }
   .more summary::-webkit-details-marker { display: none; }
-  .more summary::before {
-    content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px;
-    border-radius: 50%; background: var(--paper-2); border: 1px solid var(--line-strong);
-    color: var(--ink-2); font-weight: 700; line-height: 1;
-  }
-  .more[open] summary::before { content: "–"; }
-  .more summary span { color: var(--muted); font-weight: 450; font-size: 12.5px; }
-  .more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
-  .more-note { grid-column: 1 / -1; margin: 0; font-size: 12.5px; color: var(--muted); }
-  .check { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
+  .more summary .chev { width: 16px; height: 16px; color: var(--muted); transition: transform .15s var(--ease); }
+  .more[open] summary .chev { transform: rotate(90deg); }
+  .more summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .more-note { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--muted); line-height: 1.55; }
+  .check { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
   .check input { width: 16px; height: 16px; accent-color: var(--accent); }
 
-  .actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+  .actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
   .primary {
-    appearance: none; border: 1px solid var(--accent-dark); cursor: pointer; text-decoration: none;
-    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-    background: linear-gradient(180deg, #14665d, #0e574f);
+    appearance: none; border: 1px solid var(--accent); cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px;
+    background: var(--accent);
     color: #fffdf7;
-    font: inherit; font-weight: 700; font-size: 16px; line-height: 1.25;
-    padding: 11px 22px; border-radius: 9px;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .22),
-      inset 0 0 0 3px rgba(255, 253, 247, .12),
-      inset 0 -2px 0 rgba(0, 0, 0, .22),
-      0 3px 0 var(--accent-dark),
-      0 10px 16px -10px rgba(15, 91, 83, .65);
-    transition: background .15s, transform .05s, box-shadow .05s;
+    font: inherit; font-weight: 500; font-size: 15px; line-height: 1.25;
+    padding: 12px 20px; border-radius: 8px;
+    transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), transform .12s var(--ease);
   }
-  .primary:hover { background: linear-gradient(180deg, #0d4d45, #0a433e); }
-  .primary:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), inset 0 0 0 3px rgba(255, 253, 247, .1), inset 0 -1px 0 rgba(0, 0, 0, .2), 0 1px 0 var(--accent-dark); }
-  .primary:disabled { background: #c9bca5; border-color: #b3a58d; color: #3f3324; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), inset 0 -1px 0 rgba(0, 0, 0, .12); cursor: not-allowed; transform: none; }
-  .primary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .primary:active { transform: scale(.98); }
+  .primary:disabled { background: var(--raised); border-color: var(--hairline); color: var(--muted); cursor: not-allowed; transform: none; }
+  .primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .primary svg { width: 18px; height: 18px; flex: none; }
   .action-note { color: var(--muted); font-size: 13px; margin: 0; }
 
   .status {
-    display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 12px 16px;
-    border-radius: 10px; background: var(--card-2); border: 1px solid var(--line);
-    color: var(--ink-2); font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 16px;
+    border-radius: 8px; background: var(--raised); border: 1px solid var(--hairline);
+    color: var(--ink-2); font-size: 14px; font-weight: 500;
   }
-  .status-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+  .status-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
   #statusText { overflow-wrap: anywhere; }
-  .progress-track { height: 6px; background: #e2d2b6; border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 2px rgba(60, 40, 10, .18); }
-  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #2f8a78); border-radius: inherit; transition: width .18s ease; }
+  .progress-track { height: 4px; background: rgba(31, 27, 22, .10); border-radius: 2px; overflow: hidden; }
+  .progress-bar { height: 100%; width: 100%; background: var(--accent); border-radius: 2px; transform: scaleX(0); transform-origin: left; transition: transform .2s var(--ease); }
   .spinner { width: 16px; height: 16px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; display: inline-block; animation: spin .8s linear infinite; flex: none; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-style: dotted; } .progress-bar { transition: none; } html { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation: none; border-style: dotted; }
+    .progress-bar, .primary, .dropzone, .more summary .chev, .icon-btn, .text-btn, .btn-small, select, input { transition: none; }
+    html { scroll-behavior: auto; }
+  }
 
   .error {
-    margin-top: 18px; padding: 13px 16px; border-radius: 9px;
-    background: var(--error-bg); border: 1px solid var(--error-line); border-left: 5px solid var(--error-ink);
-    color: var(--error-ink); font-size: 14.5px;
+    margin-top: 16px; padding: 12px 16px; border-radius: 8px;
+    background: var(--error-bg); border: 1px solid var(--error-line);
+    color: var(--error-ink); font-size: 14px; line-height: 1.55;
   }
-  .error strong { display: block; margin-bottom: 2px; }
+  .error strong { display: block; margin-bottom: 2px; font-weight: 500; }
 
   .result {
     position: relative;
-    margin-top: 18px; padding: 20px 20px 20px 24px;
-    border: 1px solid var(--ok-line); border-left: 7px solid #3e7a62;
-    border-radius: 4px 14px 14px 4px;
-    background: linear-gradient(180deg, #fbf8ec, #f5edda);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 2px 0 #dfd0b3, 0 12px 22px -18px rgba(40, 30, 10, .4);
+    margin-top: 20px; padding: 20px;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    background: var(--raised);
   }
-  .result.is-batch { border-left-color: var(--accent); }
-  .result.all-failed { border-left-color: var(--error-ink); }
-  .result.all-failed .check-seal { background: #f9ded5; border-color: var(--error-line); color: var(--error-ink); }
-  .result.all-failed .result-title { color: var(--error-ink); }
+  .result.all-failed { background: var(--error-bg); border-color: var(--error-line); }
   .result-title:focus { outline: none; }
-  .result-head { display: flex; align-items: flex-start; gap: 11px; }
-  .result-head .check-seal {
-    width: 28px; height: 28px; flex: none; display: grid; place-items: center;
-    border-radius: 50%; background: #e0efe5; border: 1px solid #9dc4b1; color: #24624d;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
-  }
-  .result-head .check-seal svg { width: 17px; height: 17px; }
-  .result-title { font-family: var(--tamil-serif); font-size: 20px; font-weight: 700; color: #1f4b39; line-height: 1.3; display: block; }
-  .result-sub { display: block; margin-top: 1px; font-size: 13px; color: #476253; }
-  .result-meta { margin: 8px 0 14px; color: #385344; font-size: 14px; word-break: break-word; }
+  .result-head { display: flex; align-items: flex-start; gap: 12px; }
+  .result-book { width: 44px; height: auto; flex: none; display: block; }
+  .result-book .rb-cover { fill: var(--accent); }
+  .result-book .rb-spine { fill: var(--accent-dark); }
+  .result.all-failed .result-book .rb-cover { fill: var(--error-ink); }
+  .result.all-failed .result-book .rb-spine { fill: #6f2416; }
+  .result-title { font-family: var(--tamil-serif); font-size: 20px; font-weight: 500; color: var(--ink); line-height: 1.3; display: block; }
+  .result.all-failed .result-title { color: var(--error-ink); }
+  .result-sub { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+  .result-meta { margin: 12px 0 16px; color: var(--ink-2); font-size: 13px; word-break: break-word; font-variant-numeric: tabular-nums; }
   .result-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .result-actions .primary { font-size: 15px; padding: 10px 18px; }
-  .batch-note { color: #5c6f63; font-size: 12.5px; }
+  .result-actions .primary { font-size: 14px; min-height: 40px; padding: 10px 16px; }
+  .batch-note { color: var(--muted); font-size: 12px; }
   .download { width: auto; }
-  .report { margin-top: 14px; }
-  .report summary { cursor: pointer; font-size: 13px; font-weight: 650; color: #38584a; }
+  .report { margin-top: 16px; }
+  .report summary { cursor: pointer; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+  .report summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .report pre {
-    margin: 9px 0 0; padding: 12px 14px; background: #fbfdf9; border: 1px solid var(--ok-line);
+    margin: 8px 0 0; padding: 12px 16px; background: var(--card); border: 1px solid var(--hairline);
     border-radius: 8px; font-family: var(--mono); font-size: 12px; line-height: 1.55;
     white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
   }
 
-  .result-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+  .result-list { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .result-row {
-    --spine: var(--accent);
-    display: flex; align-items: flex-start; gap: 11px; flex-wrap: wrap;
-    padding: 11px 12px 11px 14px;
-    background: #fffdf7;
-    border: 1px solid var(--line);
-    border-left: 5px solid var(--spine);
-    border-radius: 3px 9px 9px 3px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 3px rgba(60, 40, 10, .06);
+    display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
   }
-  .result-row:nth-child(4n+2) { --spine: #a9552f; }
-  .result-row:nth-child(4n+3) { --spine: #a88043; }
-  .result-row:nth-child(4n+4) { --spine: #5e4c76; }
-  .result-row.is-error { border-left-color: var(--error-ink); background: var(--error-bg); }
+  .result-row.is-error { border-color: var(--error-line); background: var(--error-bg); }
   .result-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .result-name { font-weight: 650; font-size: 14px; color: var(--ink); overflow-wrap: anywhere; line-height: 1.35; }
-  .result-details { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
-  .result-error { font-size: 13px; color: var(--error-ink); margin-top: 3px; overflow-wrap: anywhere; }
-  .status-pill {
-    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
-    font-size: 11.5px; font-weight: 650; white-space: nowrap; border: 1px solid transparent;
-  }
-  .pill-ready { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-line); }
-  .pill-error { background: #f9ded5; color: var(--error-ink); border-color: var(--error-line); }
+  .result-name { font-weight: 500; font-size: 14px; color: var(--ink); overflow-wrap: anywhere; line-height: 1.4; }
+  .result-details { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .result-error { font-size: 13px; color: var(--error-ink); margin-top: 2px; overflow-wrap: anywhere; }
+  .status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+  .status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+  .pill-ready::before { background: var(--ok); }
+  .pill-error { color: var(--error-ink); }
+  .pill-error::before { background: var(--error-ink); }
   .row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
   .btn-small {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 6px 11px; border-radius: 7px; text-decoration: none; font-size: 12.5px; font-weight: 650;
-    border: 1px solid var(--accent); color: var(--accent-dark); background: #f0f7f4; cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 32px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 500;
+    border: 1px solid var(--line); color: var(--accent-dark); background: var(--card); cursor: pointer;
+    transition: background-color .15s var(--ease), border-color .15s var(--ease);
   }
-  .btn-small:hover { background: var(--accent-soft); }
-  .btn-small:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .row-report { flex-basis: 100%; margin-top: 2px; }
-  .row-report summary { cursor: pointer; font-size: 12px; font-weight: 650; color: var(--muted); }
+  .btn-small:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .btn-small:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .row-report { flex-basis: 100%; margin-top: 4px; }
+  .row-report summary { cursor: pointer; font-size: 12px; font-weight: 500; color: var(--muted); }
   .row-report pre {
-    margin: 7px 0 0; padding: 10px 12px; background: #fbfdf9; border: 1px solid var(--line);
-    border-radius: 8px; font-family: var(--mono); font-size: 11.5px; line-height: 1.5;
+    margin: 8px 0 0; padding: 12px 16px; background: var(--card); border: 1px solid var(--hairline);
+    border-radius: 8px; font-family: var(--mono); font-size: 12px; line-height: 1.55;
     white-space: pre-wrap; word-break: break-word; max-height: 200px; overflow: auto; color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
   }
 
-  .notes { padding: 34px 0 10px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; }
-  .notes h2 { font-family: var(--tamil-serif); font-size: 21px; margin: 0 0 10px; padding-bottom: 7px; border-bottom: 1px solid rgba(168, 128, 67, .4); }
-  .notes p, .notes li { color: var(--ink-2); font-size: 14.5px; }
+  .notes { padding: 64px 0 48px; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; }
+  .notes h2 {
+    display: flex; align-items: center;
+    font-family: var(--tamil-serif); font-size: 20px; font-weight: 500; line-height: 1.35;
+    margin: 0 0 16px; padding: 0; border: 0;
+  }
+  .notes h2::before {
+    content: ""; flex: none; width: 3px; height: 14px; margin-right: 16px;
+    background: var(--accent); box-shadow: 6px 0 0 var(--accent); transform: skewX(-18deg);
+  }
+  .notes p, .notes li { color: var(--ink-2); font-size: 14px; line-height: 1.7; }
+  .notes p { margin: 16px 0 0; }
   .notes ul { margin: 0; padding-left: 20px; }
-  .notes li { margin-bottom: 4px; }
-  .chip-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; padding: 0; list-style: none; }
-  .chip-list li { margin: 0; padding: 4px 10px; background: var(--card); border: 1px solid var(--line); border-radius: 4px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); letter-spacing: .01em; box-shadow: 1px 1px 0 #d6c4a5; }
-  .fine { font-size: 13px !important; color: var(--muted) !important; }
+  .notes li { margin-bottom: 8px; }
+  .notes li:last-child { margin-bottom: 0; }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .chip-list li {
+    margin: 0; padding: 4px 8px; background: transparent; border: 1px solid var(--line);
+    border-radius: 4px; font-size: 13px; font-weight: 400; color: var(--ink-2);
+    letter-spacing: 0; line-height: 1.4; font-variant-numeric: tabular-nums;
+  }
   .site-foot {
-    border-top: 3px double rgba(120, 88, 42, .34); margin-top: 22px; padding: 16px 0 30px;
-    color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    border-top: 1px solid var(--hairline); padding: 20px 0 40px;
+    color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
 
-  [hidden] { display: none !important; }
-
-  @media (max-width: 780px) {
-    .wrap { width: min(980px, 100% - 28px); }
-    .hero { grid-template-columns: 1fr; padding-top: 22px; }
-    .hero-shelf { display: none; }
-    .card { padding: 18px 16px 18px 20px; border-left-width: 6px; border-radius: 4px 14px 14px 4px; margin-top: 18px; }
+  @media (max-width: 820px) {
+    .wrap { width: calc(100% - 32px); }
+    .hero { grid-template-columns: 1fr; gap: 32px; padding: 32px 0 40px; }
+    .hero-art { justify-self: start; max-width: 280px; }
+    .card { padding: 20px; }
     .options, .more-grid { grid-template-columns: 1fr; }
-    .notes { grid-template-columns: 1fr; gap: 14px; }
-    .brand-sub { display: none; }
-    .dropzone { padding: 22px 14px; }
-    .dropzone.has-file { padding: 16px 14px; }
-    .dz-note { display: none; }
+    .field#chapterPagesField { max-width: none; }
+    .notes { grid-template-columns: 1fr; gap: 32px; padding: 48px 0 32px; }
+    .dz-note { display: block; margin: 4px 0 0; padding: 0; border: 0; }
+    .dropzone { padding: 24px 16px; }
+    .dropzone.has-file { padding: 16px; }
     .actions .primary, .result-actions .primary { width: 100%; }
-    .file-state { font-size: 10.5px; padding: 2px 7px; }
-    .file-row {
-      display: grid; align-items: center;
-      grid-template-columns: 18px minmax(0, 1fr) 32px;
-      grid-template-areas: "glyph main close" ". state .";
-      column-gap: 10px; row-gap: 5px;
-      padding: 9px 9px 9px 11px;
-    }
-    .file-glyph { grid-area: glyph; }
-    .file-main { grid-area: main; }
-    .file-state { grid-area: state; justify-self: start; }
-    .file-row .icon-btn { grid-area: close; }
-    .result { padding: 16px 14px 16px 16px; }
-    .result-row { padding: 10px; }
+    .result-row { padding: 12px; }
     .row-actions { margin-left: 0; flex-basis: 100%; }
   }
-  @media (max-width: 420px) {
-    .site-head { align-items: flex-start; padding-top: 16px; }
-    .hero h1 { font-size: 29px; }
-    .lede { font-size: 15.5px; }
-    .file-meta { font-size: 11.5px; }
+  @media (max-width: 480px) {
+    .site-head { padding: 16px 0; }
+    .hero { gap: 24px; padding: 24px 0 32px; }
+    .hero h1 { font-size: 30px; }
+    .hero-art { max-width: 220px; }
+    .notes h2 { font-size: 19px; }
   }
 </style>
 </head>
@@ -424,7 +361,7 @@
       <span class="brand-mark" aria-hidden="true">த</span>
       <span>
         <span class="brand-name">bloodstream</span>
-        <span class="brand-sub" lang="en">PDF → EPUB 3 · offline</span>
+        <span class="brand-sub" lang="en">PDF → EPUB 3</span>
       </span>
     </a>
   </header>
@@ -434,49 +371,84 @@
       <div>
         <p class="eyebrow">உங்கள் கணினியிலேயே · எதுவும் பதிவேற்றப்படுவதில்லை</p>
         <h1>தமிழ் PDF-ஐ <span>EPUB</span> ஆக மாற்றுங்கள்</h1>
-        <p class="lede">TSCII, TAM, TAB, Bamini போன்ற பழைய தமிழ் எழுத்துருக்களிலும், நவீன யூனிகோட் PDF-களிலும் உள்ள உரையைத் தூய யூனிகோட் தமிழாக மாற்றி, வாசிக்கத் தயாராக இருக்கும் EPUB 3 புத்தகமாக உருவாக்குங்கள். ஒரே நேரத்தில் பல PDF-களைச் சேர்க்கலாம் — கோப்புகள் உங்கள் உலாவியை விட்டு வெளியே செல்வதில்லை.</p>
+        <p class="lede">TSCII, TAM, TAB, Bamini போன்ற பழைய எழுத்துருக்களிலும் நவீன யூனிகோட் PDF-களிலும் உள்ள தமிழ் உரையைத் தூய யூனிகோட் EPUB 3 புத்தகமாக மாற்றுங்கள்.</p>
       </div>
-      <div class="hero-shelf" aria-hidden="true">
-        <svg viewBox="0 0 230 178" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="118" cy="164" rx="96" ry="9" fill="#6b4a23" opacity=".14"/>
-          <rect x="20" y="151" width="190" height="10" rx="3" fill="#8b5e34"/>
-          <rect x="20" y="151" width="190" height="3" rx="1.5" fill="#b07a47" opacity=".75"/>
-          <g>
-            <rect x="44" y="45" width="38" height="106" rx="4" fill="#0f5b53"/>
-            <rect x="44" y="45" width="8" height="106" rx="4" fill="#0a433e"/>
-            <rect x="57" y="58" width="16" height="3" rx="1.5" fill="#d9b77c" opacity=".8"/>
-            <rect x="57" y="128" width="16" height="3" rx="1.5" fill="#d9b77c" opacity=".6"/>
+      <svg class="hero-art" viewBox="10 44 400 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="பழைய தமிழ் PDF பக்கங்கள் EPUB புத்தகமாக இணைகின்றன">
+        <defs>
+          <filter id="hero-shadow" x="-20%" y="-40%" width="140%" height="180%">
+            <feGaussianBlur stdDeviation="8"/>
+          </filter>
+        </defs>
+        <ellipse cx="212" cy="322" rx="170" ry="12" fill="#1f1b16" opacity=".13" filter="url(#hero-shadow)"/>
+
+        <g transform="rotate(-8 118 214)">
+          <rect x="50" y="104" width="146" height="204" rx="5" fill="#efe6d6" stroke="#d6c8b1"/>
+          <rect x="60" y="120" width="72" height="4" rx="2" fill="#d2c3ab"/>
+          <g fill="#dbcdb7">
+            <rect x="60" y="138" width="112" height="3" rx="1.5"/>
+            <rect x="60" y="150" width="96" height="3" rx="1.5"/>
+            <rect x="60" y="162" width="114" height="3" rx="1.5"/>
+            <rect x="60" y="174" width="84" height="3" rx="1.5"/>
+            <rect x="60" y="186" width="108" height="3" rx="1.5"/>
+            <rect x="60" y="198" width="100" height="3" rx="1.5"/>
+            <rect x="60" y="210" width="70" height="3" rx="1.5"/>
+            <rect x="60" y="222" width="112" height="3" rx="1.5"/>
+            <rect x="60" y="234" width="90" height="3" rx="1.5"/>
+            <rect x="60" y="246" width="104" height="3" rx="1.5"/>
+            <rect x="60" y="258" width="64" height="3" rx="1.5"/>
           </g>
-          <g>
-            <rect x="87" y="28" width="46" height="123" rx="4" fill="#a9552f"/>
-            <rect x="87" y="28" width="9" height="123" rx="4" fill="#87401f"/>
-            <rect x="104" y="45" width="18" height="4" rx="2" fill="#f3dfbd" opacity=".82"/>
-            <rect x="104" y="54" width="12" height="3" rx="1.5" fill="#f3dfbd" opacity=".55"/>
-            <rect x="104" y="128" width="18" height="3" rx="1.5" fill="#f3dfbd" opacity=".55"/>
-            <path d="M127 28h10v22l-5-4-5 4z" fill="#d9a441"/>
+        </g>
+
+        <g transform="rotate(-3 118 214)">
+          <rect x="40" y="96" width="148" height="206" rx="5" fill="#fffdf8" stroke="#d9ccb8"/>
+          <path d="M174 96h14v14z" fill="#efe7d8" stroke="#d9ccb8" stroke-linejoin="round"/>
+          <text x="56" y="126" font-family="'Noto Serif Tamil', 'Latha', serif" font-size="12" fill="#5e554a">அத்தியாயம் 1</text>
+          <g fill="#bfb19b">
+            <rect x="56" y="140" width="110" height="3" rx="1.5"/>
+            <rect x="56" y="152" width="96" height="3" rx="1.5"/>
+            <rect x="56" y="164" width="114" height="3" rx="1.5"/>
+            <rect x="56" y="176" width="84" height="3" rx="1.5"/>
+            <rect x="56" y="188" width="108" height="3" rx="1.5"/>
+            <rect x="56" y="200" width="100" height="3" rx="1.5"/>
+            <rect x="56" y="212" width="70" height="3" rx="1.5"/>
+            <rect x="56" y="224" width="112" height="3" rx="1.5"/>
+            <rect x="56" y="236" width="90" height="3" rx="1.5"/>
+            <rect x="56" y="248" width="104" height="3" rx="1.5"/>
+            <rect x="56" y="260" width="64" height="3" rx="1.5"/>
           </g>
-          <g>
-            <rect x="138" y="58" width="36" height="93" rx="4" fill="#a88043"/>
-            <rect x="138" y="58" width="7" height="93" rx="3.5" fill="#86622f"/>
-            <rect x="150" y="72" width="14" height="3" rx="1.5" fill="#fff3d8" opacity=".7"/>
-            <rect x="150" y="130" width="14" height="3" rx="1.5" fill="#fff3d8" opacity=".5"/>
-          </g>
-          <g transform="rotate(10 196 151)">
-            <rect x="179" y="66" width="30" height="85" rx="4" fill="#5e4c76"/>
-            <rect x="179" y="66" width="6" height="85" rx="3" fill="#48395d"/>
-            <rect x="189" y="78" width="12" height="3" rx="1.5" fill="#eadff5" opacity=".7"/>
-          </g>
-          <path d="M16 144c22-8 36 10 60 3 26-8 43 7 69 1 27-7 42 6 69-2" stroke="#c2a574" stroke-width="2" stroke-linecap="round" opacity=".7"/>
-        </svg>
-      </div>
+          <rect x="138" y="270" width="36" height="18" rx="3" fill="#f4ecdd" stroke="#d9ccb8"/>
+          <text x="156" y="284" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="10" letter-spacing=".5" fill="#70675b">PDF</text>
+        </g>
+
+        <path d="M176 150C194 146 206 144 222 142" stroke="#a88043" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M176 164C194 160 206 158 222 156" stroke="#a88043" stroke-width="1.5" stroke-linecap="round"/>
+
+        <rect x="224" y="76" width="146" height="216" rx="6" fill="#f1e7d6" stroke="#d6c8b1"/>
+        <path d="M362 88v192M365 86v196" stroke="#dccfb9"/>
+        <path d="M340 282h10v36l-5-4-5 4z" fill="#a9552f"/>
+
+        <rect x="214" y="66" width="150" height="220" rx="7" fill="#0f5b53"/>
+        <path d="M221 66h16v220h-16a7 7 0 0 1-7-7V73a7 7 0 0 1 7-7z" fill="#0a4a43"/>
+        <line x1="237" y1="66" x2="237" y2="286" stroke="#0c5049"/>
+
+        <g stroke="#f1e7d6" stroke-width="2" stroke-linecap="round">
+          <path d="M219 140l10-6"/>
+          <path d="M219 156l10-6"/>
+        </g>
+
+        <rect x="248" y="100" width="96" height="118" rx="3" fill="#f8f0e1"/>
+        <rect x="254" y="106" width="84" height="106" rx="2" stroke="#c9a96e" opacity=".8"/>
+        <text x="296" y="154" text-anchor="middle" font-family="'Noto Serif Tamil', 'Latha', serif" font-size="26" font-weight="500" fill="#1f1b16">தமிழ்</text>
+        <path d="M276 166h40" stroke="#c9a96e"/>
+        <text x="296" y="190" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" letter-spacing="1.5" fill="#0f5b53">EPUB 3</text>
+      </svg>
     </section>
 
     <section class="card" aria-label="PDF மாற்றி">
       <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="ஒன்று அல்லது பல PDF கோப்புகளைத் தேர்ந்தெடுக்கவும் அல்லது இங்கே இழுத்து விடுங்கள்">
-        <svg class="dz-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M8 12h13c2 0 3 1 3 3v26c0-2-1-3-3-3H8z"/>
-          <path d="M40 12H27c-2 0-3 1-3 3v26c0-2 1-3 3-3h13z"/>
-          <path d="M13 19h6"/><path d="M13 24h6"/><path d="M29 19h6"/><path d="M29 24h6"/>
+        <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 7v14"/>
+          <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
         </svg>
         <p class="dz-title">PDF புத்தகங்களை இங்கே சேர்க்கவும்</p>
         <p class="dz-sub">அல்லது <span class="link">கோப்புகளைத் தேர்ந்தெடுக்கவும்</span><span class="dz-note">ஒரே நேரத்தில் பல PDF</span></p>
@@ -494,7 +466,7 @@
 
       <form class="options" id="options" novalidate>
         <div class="field">
-          <label for="encoding">எழுத்துரு குறியாக்கம் <span class="hint">Encoding</span></label>
+          <label for="encoding">எழுத்துரு குறியாக்கம் <span class="hint" lang="en">Encoding</span></label>
           <select id="encoding" name="encoding">
             <option value="auto">தானாகக் கண்டறி (Auto)</option>
             <option value="unicode">Unicode (UTF-8)</option>
@@ -527,30 +499,33 @@
           </select>
         </div>
         <div class="field">
-          <label for="chapters">அத்தியாயங்கள் <span class="hint">Chapters</span></label>
+          <label for="chapters">அத்தியாயங்கள் <span class="hint" lang="en">Chapters</span></label>
           <select id="chapters" name="chapters">
             <option value="headings">தலைப்புகளின்படி (Headings)</option>
             <option value="pages">பக்கங்களின்படி (Pages)</option>
           </select>
         </div>
         <div class="field" id="chapterPagesField" hidden>
-          <label for="chapterPages">ஒரு அத்தியாயத்திற்கு பக்கங்கள் <span class="hint">Pages mode</span></label>
+          <label for="chapterPages">ஒரு அத்தியாயத்திற்கு பக்கங்கள் <span class="hint" lang="en">Pages mode</span></label>
           <input type="number" id="chapterPages" name="chapterPages" min="1" max="999" step="1" value="10" inputmode="numeric">
         </div>
 
         <details class="more">
-          <summary>மேலும் அமைப்புகள் <span>Title, author, language, page breaks</span></summary>
+          <summary>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            மேலும் அமைப்புகள்
+          </summary>
           <div class="more-grid">
             <div class="field">
-              <label for="title">புத்தகத் தலைப்பு <span class="hint">Title</span></label>
+              <label for="title">புத்தகத் தலைப்பு <span class="hint" lang="en">Title</span></label>
               <input type="text" id="title" name="title" autocomplete="off" placeholder="PDF-இல் இருந்து அல்லது கோப்புப் பெயர்">
             </div>
             <div class="field">
-              <label for="author">ஆசிரியர் <span class="hint">Author</span></label>
+              <label for="author">ஆசிரியர் <span class="hint" lang="en">Author</span></label>
               <input type="text" id="author" name="author" autocomplete="off" placeholder="விருப்பமானால்">
             </div>
             <div class="field">
-              <label for="language">மொழி <span class="hint">Language</span></label>
+              <label for="language">மொழி <span class="hint" lang="en">Language</span></label>
               <input type="text" id="language" name="language" value="ta" autocomplete="off" spellcheck="false">
             </div>
             <p class="more-note">தலைப்பு மற்றும் ஆசிரியர் மேலெழுத்துகள் ஒரே PDF தேர்ந்தெடுத்தால் மட்டுமே பயன்படும்; பல PDF-களுக்கு ஒவ்வொன்றின் சொந்தத் தகவல் எடுக்கப்படும்.</p>
@@ -560,10 +535,10 @@
 
         <div class="actions">
           <button type="submit" class="primary" id="convertBtn" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
             <span id="convertLabel">EPUB ஆக மாற்று</span>
           </button>
-          <p class="action-note">PDF → EPUB 3 · யூனிகோட் தமிழ் · ஆஃப்லைன்</p>
+          <p class="action-note" lang="en">PDF → EPUB 3 · <span lang="ta">யூனிகோட் தமிழ்</span></p>
         </div>
       </form>
 
@@ -584,24 +559,29 @@
 
       <section class="result" id="result" hidden aria-label="மாற்றத்தின் முடிவு">
         <div class="result-head">
-          <span class="check-seal" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
-          </span>
+          <svg class="result-book" viewBox="0 0 46 56" fill="none" aria-hidden="true">
+            <rect x="10" y="5" width="32" height="48" rx="3" fill="#f1e7d6" stroke="#d6c8b1"/>
+            <rect class="rb-cover" x="4" y="2" width="34" height="50" rx="3" fill="#0f5b53"/>
+            <rect class="rb-spine" x="4" y="2" width="6" height="50" rx="3" fill="#0a4a43"/>
+            <path d="M6 14l3-2M6 18l3-2" stroke="#f1e7d6" stroke-width="1" stroke-linecap="round"/>
+            <rect x="14" y="12" width="18" height="26" rx="1.5" fill="#f8f0e1"/>
+            <path d="M18 22h10M18 27h7" stroke="#8a7b68" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
           <span>
-            <span class="result-title" id="resultTitle" tabindex="-1">உங்கள் EPUB தயார்!</span>
+            <span class="result-title" id="resultTitle" tabindex="-1">உங்கள் EPUB தயார்</span>
             <span class="result-sub" id="resultSub"></span>
           </span>
         </div>
         <p class="result-meta" id="resultMeta"></p>
         <div class="result-actions" id="singleActions">
           <a class="primary download" id="downloadBtn" download>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
             EPUB-ஐப் பதிவிறக்குங்கள்
           </a>
         </div>
         <div class="result-actions" id="batchActions" hidden>
           <button type="button" class="primary" id="zipBtn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M12 4v6"/><path d="M10 7l2 2 2-2"/><path d="M8 15h8"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
             <span id="zipLabel">ZIP ஆகப் பதிவிறக்கு</span>
           </button>
           <span class="batch-note">தயாரான EPUB-கள் அனைத்தும் ஒரே ZIP-இல்</span>
@@ -629,7 +609,6 @@
           <li>PDF-இல் உள்ள embedded படங்கள் (JPEG/PNG), கோடு போட்ட அட்டவணைகள் மற்றும் page-1 அட்டைப்படம் EPUB-இல் சேர்க்கப்படும்.</li>
           <li>கோடு இல்லாத அட்டவணைகள், வரைபடங்கள், vector graphics மற்றும் சமன்பாடுகள் ஆதரிக்கப்படவில்லை.</li>
           <li>எழுத்துரு தவறாகக் கண்டறியப்பட்டால், மேலே <strong>Encoding</strong>-ஐ கையால் தேர்ந்தெடுக்கவும்.</li>
-          <li>கோப்புகள் முழுவதும் இந்தப் பக்கத்திற்குள்ளேயே செயலாக்கப்படுகின்றன; இணையம் தேவையில்லை.</li>
         </ul>
       </div>
     </section>
@@ -686,6 +665,8 @@
 
   var enc = new TextEncoder();
   var dec = new TextDecoder('utf-8');
+  var ICON_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+  var ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
   var wasmPromise = null;
   var ex = null;
   var busy = false;
@@ -722,7 +703,7 @@
     singleReport.hidden = true;
     reportText.textContent = '';
     resultSub.textContent = '';
-    resultTitle.textContent = 'உங்கள் EPUB தயார்!';
+    resultTitle.textContent = 'உங்கள் EPUB தயார்';
     downloadBtn.removeAttribute('href');
     downloadBtn.removeAttribute('download');
     revokeResultUrls();
@@ -763,6 +744,7 @@
       var glyph = document.createElement('span');
       glyph.className = 'file-glyph';
       glyph.setAttribute('aria-hidden', 'true');
+      glyph.innerHTML = ICON_BOOK;
       var main = document.createElement('div');
       main.className = 'file-main';
       var name = document.createElement('span');
@@ -782,7 +764,7 @@
       remove.className = 'icon-btn';
       remove.disabled = busy;
       remove.setAttribute('aria-label', item.file.name + ' ஐ நீக்கு');
-      remove.innerHTML = '<span aria-hidden="true">×</span>';
+      remove.innerHTML = ICON_X;
       remove.addEventListener('click', function () { removeFile(item.id); });
       li.appendChild(glyph);
       li.appendChild(main);
@@ -808,7 +790,7 @@
     statusBox.hidden = !on;
     dropzone.setAttribute('aria-busy', on ? 'true' : 'false');
     if (!on) {
-      progressBar.style.width = '0%';
+      progressBar.style.transform = 'scaleX(0)';
       progressWrap.setAttribute('aria-valuenow', '0');
     }
     renderQueue();
@@ -818,14 +800,14 @@
     progressWrap.setAttribute('aria-valuemax', String(Math.max(total, 1)));
     progressWrap.setAttribute('aria-valuenow', String(done));
     var pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    progressBar.style.width = pct + '%';
+    progressBar.style.transform = 'scaleX(' + (pct / 100) + ')';
   }
 
   function validateFile(file) {
     var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-    if (!isPdf) return 'PDF கோப்பை மட்டும் தேர்ந்தெடுக்கவும்.';
-    if (file.size === 0) return 'கோப்பு காலியாக உள்ளது.';
-    if (file.size > 200 * 1024 * 1024) return 'கோப்பு மிகப் பெரியது — 200 MB வரை மட்டுமே ஆதரிக்கப்படும்.';
+    if (!isPdf) return 'PDF கோப்பை மட்டும் தேர்ந்தெடுக்கவும்';
+    if (file.size === 0) return 'கோப்பு காலியாக உள்ளது';
+    if (file.size > 200 * 1024 * 1024) return 'கோப்பு மிகப் பெரியது — 200 MB வரை மட்டுமே ஆதரிக்கப்படும்';
     return '';
   }
 
@@ -872,12 +854,12 @@
     if (errors.length) {
       if (added > 0 || selectedFiles.length > 0) {
         var en = errors.length;
-        showError('PDF அல்லாத அல்லது ஆதரிக்கப்படாத ' + en + (en > 1 ? ' கோப்புகள் தவிர்க்கப்பட்டன.' : ' கோப்பு தவிர்க்கப்பட்டது.'));
+        showError('PDF அல்லாத அல்லது ஆதரிக்கப்படாத ' + en + (en > 1 ? ' கோப்புகள் தவிர்க்கப்பட்டன' : ' கோப்பு தவிர்க்கப்பட்டது'));
       } else {
         showError(errors[0]);
       }
     } else if (dup > 0 && added === 0) {
-      showError('தேர்ந்தெடுத்த கோப்பு ஏற்கனவே பட்டியலில் உள்ளது.');
+      showError('தேர்ந்தெடுத்த கோப்பு ஏற்கனவே பட்டியலில் உள்ளது');
     }
     renderQueue();
   }
@@ -998,7 +980,7 @@
     resultBox.hidden = false;
     resultBox.classList.remove('is-batch');
     resultBox.classList.remove('all-failed');
-    resultTitle.textContent = 'உங்கள் EPUB தயார்!';
+    resultTitle.textContent = 'உங்கள் EPUB தயார்';
     resultSub.textContent = '';
     resultMeta.textContent = resultMetaText(res, item.epubName);
     singleActions.hidden = false;
@@ -1018,7 +1000,7 @@
     resultBox.hidden = false;
     resultBox.classList.add('is-batch');
     resultBox.classList.toggle('all-failed', ready.length === 0 && failed.length > 0);
-    resultTitle.textContent = ready.length > 0 ? 'உங்கள் புத்தகங்கள் தயார்!' : 'மாற்றம் முடியவில்லை';
+    resultTitle.textContent = ready.length > 0 ? 'உங்கள் புத்தகங்கள் தயார்' : 'மாற்றம் முடியவில்லை';
     resultSub.textContent = failed.length > 0 ? failed.length + ' கோப்பு மாற்ற முடியவில்லை' : '';
     var totalBytes = 0;
     ready.forEach(function (it) { totalBytes += it.result.epub.length; });
@@ -1267,7 +1249,7 @@
           }
         } catch (err) {
           var msg = err && err.message ? err.message : String(err);
-          if (/memory|alloc/i.test(msg)) msg = 'கோப்பு மிகப் பெரியது அல்லது நினைவகம் போதவில்லை (' + msg + ').';
+          if (/memory|alloc/i.test(msg)) msg = 'கோப்பு மிகப் பெரியது அல்லது நினைவகம் போதவில்லை (' + msg + ')';
           item.state = 'error';
           item.error = msg;
         }
@@ -1276,7 +1258,7 @@
         renderQueue();
         await new Promise(function (r) { setTimeout(r, 10); });
       }
-      statusText.textContent = 'முடிந்தது…';
+      statusText.textContent = 'முடிந்தது';
       if (singleMode) {
         if (batch[0].state === 'ready') showSingleResult(batch[0]);
         else showError(batch[0].error || 'மாற்ற முடியவில்லை');
@@ -1285,7 +1267,7 @@
       }
     } catch (err) {
       var msg2 = err && err.message ? err.message : String(err);
-      if (/memory|alloc/i.test(msg2)) msg2 = 'கோப்பு மிகப் பெரியது அல்லது நினைவகம் போதவில்லை (' + msg2 + ').';
+      if (/memory|alloc/i.test(msg2)) msg2 = 'கோப்பு மிகப் பெரியது அல்லது நினைவகம் போதவில்லை (' + msg2 + ')';
       showError(msg2);
     } finally {
       setBusy(false);
